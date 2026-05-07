@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Student Management System</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:linear-gradient(135deg,#1e3c72,#2a5298);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:30px;
+    }
+
+    .container{
+      width:100%;
+      max-width:1000px;
+      background:white;
+      padding:30px;
+      border-radius:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1{
+      text-align:center;
+      color:#1e3c72;
+      margin-bottom:25px;
+      font-size:35px;
+    }
+
+    .form-section{
+      display:flex;
+      gap:15px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+    }
+
+    .form-section input{
+      flex:1;
+      padding:14px;
+      border:2px solid #ddd;
+      border-radius:10px;
+      outline:none;
+      font-size:15px;
+    }
+
+    .form-section button{
+      padding:14px 25px;
+      border:none;
+      border-radius:10px;
+      background:#1e3c72;
+      color:white;
+      cursor:pointer;
+      font-size:15px;
+      font-weight:bold;
+      transition:0.3s;
+    }
+
+    .form-section button:hover{
+      background:#2a5298;
+    }
+
+    .search-section{
+      margin-bottom:20px;
+    }
+
+    .search-section input{
+      width:100%;
+      padding:14px;
+      border:2px solid #ddd;
+      border-radius:10px;
+      outline:none;
+      font-size:15px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:10px;
+    }
+
+    table thead{
+      background:#1e3c72;
+      color:white;
+    }
+
+    table th,
+    table td{
+      padding:15px;
+      text-align:center;
+    }
+
+    table tbody tr{
+      border-bottom:1px solid #ddd;
+    }
+
+    table tbody tr:hover{
+      background:#f4f7ff;
+    }
+
+    .edit{
+      background:orange;
+      color:white;
+      border:none;
+      padding:8px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      margin-right:5px;
+    }
+
+    .delete{
+      background:red;
+      color:white;
+      border:none;
+      padding:8px 14px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+    .footer{
+      margin-top:20px;
+      text-align:right;
+      color:#555;
+      font-size:14px;
+      font-weight:bold;
+    }
+
+    @media(max-width:768px){
+
+      .form-section{
+        flex-direction:column;
+      }
+
+      h1{
+        font-size:28px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>Student Management System</h1>
+
+    <div class="form-section">
+      <input type="text" id="name" placeholder="Student Name">
+      <input type="text" id="roll" placeholder="Roll Number">
+      <input type="text" id="course" placeholder="Course">
+
+      <button onclick="addStudent()">Add Student</button>
+    </div>
+
+    <div class="search-section">
+      <input type="text" id="search" placeholder="Search Student..." onkeyup="searchStudent()">
+    </div>
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Roll No</th>
+          <th>Course</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="studentList"></tbody>
+
+    </table>
+
+    <div class="footer">
+      Made by Ronit, Sujal, Harshit, Deep, Prateek
+    </div>
+
+  </div>
+
+  <script>
+
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+
+    function displayStudents(){
+
+      let studentList = document.getElementById("studentList");
+
+      studentList.innerHTML = "";
+
+      students.forEach((student,index)=>{
+
+        studentList.innerHTML += `
+        
+        <tr>
+          <td>${student.name}</td>
+          <td>${student.roll}</td>
+          <td>${student.course}</td>
+
+          <td>
+            <button class="edit" onclick="editStudent(${index})">Edit</button>
+
+            <button class="delete" onclick="deleteStudent(${index})">Delete</button>
+          </td>
+
+        </tr>
+        
+        `;
+      });
+
+      localStorage.setItem("students",JSON.stringify(students));
+    }
+
+    function addStudent(){
+
+      let name = document.getElementById("name").value;
+
+      let roll = document.getElementById("roll").value;
+
+      let course = document.getElementById("course").value;
+
+      if(name==="" || roll==="" || course===""){
+
+        alert("Please fill all fields");
+
+        return;
+      }
+
+      students.push({name,roll,course});
+
+      document.getElementById("name").value="";
+      document.getElementById("roll").value="";
+      document.getElementById("course").value="";
+
+      displayStudents();
+    }
+
+    function deleteStudent(index){
+
+      students.splice(index,1);
+
+      displayStudents();
+    }
+
+    function editStudent(index){
+
+      let student = students[index];
+
+      document.getElementById("name").value = student.name;
+      document.getElementById("roll").value = student.roll;
+      document.getElementById("course").value = student.course;
+
+      deleteStudent(index);
+    }
+
+    function searchStudent(){
+
+      let input = document.getElementById("search").value.toLowerCase();
+
+      let rows = document.querySelectorAll("#studentList tr");
+
+      rows.forEach(row=>{
+
+        let text = row.innerText.toLowerCase();
+
+        if(text.includes(input)){
+
+          row.style.display="";
+
+        }else{
+
+          row.style.display="none";
+        }
+
+      });
+
+    }
+
+    displayStudents();
+
+  </script>
+
+</body>
+</html>
